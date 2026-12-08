@@ -9,7 +9,6 @@
 
   
 function batch_nobarcode(input, output, filename){
-	close("*");
 	roiManager("reset");
 	open(input + filename);
 	print("Running " + filename);
@@ -51,11 +50,26 @@ function batch_nobarcode(input, output, filename){
 	//Measure lesions
 	open(input + filename );
 	run("Scale...", "x=- y=- width=1500 height= interpolation=Bilinear average create");
-	run("Duplicate...", "title=3.jpg");
+	rename("3.JPG");
+	close(filename);
+
+	//use loop to avoid computer lagging causes set slice errors
+	selectWindow("3.JPG");
 	run("Lab Stack");
+	while (nSlices < 3) {
+		wait(50);
+	}
+	setSlice(1);
 	run("Delete Slice");
-	run("Next Slice [>]");
+	selectWindow("3.JPG");
+	while (nSlices != 2) {
+		selectWindow("3.JPG");
+		wait(50);
+	}
+	setSlice(2);
 	run("Delete Slice");
+
+
 	roiManager("Select", 0);
 	run("Clear Outside", "slice");
 	run("Enhance Contrast", "saturated=0.35");
@@ -611,6 +625,7 @@ function single_barcode(){
 
 }
 
+//program initialization 
 MonthNames = newArray("Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec");
 DayNames = newArray("Sun", "Mon","Tue","Wed","Thu","Fri","Sat");
 
